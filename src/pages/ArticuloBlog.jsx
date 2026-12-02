@@ -17,7 +17,7 @@ function ArticuloBlog() {
     <p className="articulo-categoria">{a.categoria}</p><h1>{a.titulo}</h1><p className="articulo-info">Equipo LEVEL-UP · Lectura de 3 minutos</p>
     <img className="articulo-imagen" src={a.imagen} alt={a.titulo}/><p>{a.entrada}</p>
     {a.secciones.map(([titulo,contenido])=><section className="articulo-seccion" key={titulo}><h2>{titulo}</h2><p>{contenido}</p></section>)}
-    <Link className="boton-principal articulo-boton" to="/productos">Explorar productos</Link>
+    <Link className="btn btn-levelup boton-principal articulo-boton" to="/productos">Explorar productos</Link>
   </article></main>
 }
 export default ArticuloBlog
