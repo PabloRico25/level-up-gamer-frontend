@@ -39,13 +39,28 @@ async function clic(elemento) { elemento.click(); await esperar() }
 const ruta = nodo => nodo.querySelector('#ruta-actual').textContent
 const texto = nodo => nodo.textContent
 
-const SALDO = 'saldo:ana@duoc.cl'
+// Simula el backend: saldo por GET /api/v1/saldo, recarga por POST /api/v1/saldo/recarga y compra por POST /api/v1/boletas
+function simularApi({ saldo = 50000, boleta = { id: 21, total: 80 }, estadoCompra = 201 } = {}) {
+  let actual = saldo
+  return spyOn(window, 'fetch').and.callFake(async (url, opciones = {}) => {
+    const ruta = String(url)
+    if (ruta.endsWith('/api/v1/saldo')) return new Response(JSON.stringify({ saldo: actual }), { status: 200 })
+    if (ruta.endsWith('/api/v1/saldo/recarga')) {
+      actual += JSON.parse(opciones.body).monto
+      return new Response(JSON.stringify({ saldo: actual }), { status: 200 })
+    }
+    if (ruta.endsWith('/api/v1/boletas') && opciones.method === 'POST') {
+      return new Response(JSON.stringify(estadoCompra === 201 ? boleta : { message: 'Saldo insuficiente' }), { status: estadoCompra })
+    }
+    return new Response('{}', { status: 404 })
+  })
+}
+const comprasEnviadas = enviar => enviar.calls.allArgs().filter(([u, o]) => String(u).endsWith('/api/v1/boletas') && o && o.method === 'POST')
 const cliente = { tipo: 'Cliente', nombre: 'Ana', correo: 'ana@duoc.cl' }
 
 afterEach(() => {
   montados.forEach(quitar => quitar())
   montados = []
-  localStorage.removeItem(SALDO)
 })
 
 describe('LEVEL-UP GAMER - Login', () => {
@@ -338,18 +353,22 @@ describe('LEVEL-UP GAMER - Carrito y checkout', () => {
   })
 
   it('52. Con saldo insuficiente lleva a compra fallida', async () => {
-    localStorage.setItem(SALDO, '10')
+    simularApi({ saldo: 10 })
     const nodo = montarPagina('Carrito', { sesion: { sesion: cliente }, carrito: conProducto })
+    await esperar()
     await clic(nodo.querySelector('.boton-finalizar'))
     expect(ruta(nodo)).toBe('/compra-fallida')
   })
 
-  it('53. Agregar saldo suma el monto y lo guarda', async () => {
-    localStorage.setItem(SALDO, '1000')
+  it('53. Agregar saldo suma el monto en el backend y lo muestra', async () => {
+    const enviar = simularApi({ saldo: 1000 })
     const nodo = montarPagina('Carrito', { sesion: { sesion: cliente }, carrito: conProducto })
     await escribir(nodo.querySelector('#recarga-saldo'), '500')
+    await esperar()
     await clic(nodo.querySelector('.boton-recarga'))
-    expect(localStorage.getItem(SALDO)).toBe('1500')
+    await esperar()
+    const recarga = enviar.calls.allArgs().find(([u]) => String(u).endsWith('/api/v1/saldo/recarga'))
+    expect(JSON.parse(recarga[1].body)).toEqual({ monto: 500 })
     expect(texto(nodo)).toContain('$1.500')
   })
 
@@ -360,13 +379,13 @@ describe('LEVEL-UP GAMER - Carrito y checkout', () => {
   })
 
   it('55. Checkout no compra si el teléfono es inválido', async () => {
-    const enviar = spyOn(window, 'fetch')
+    const enviar = simularApi()
     const sesion = { ...cliente, region: 'Arica y Parinacota', comuna: 'Arica', direccion: 'Calle 1' }
     const nodo = montarPagina('Checkout', { sesion: { sesion }, carrito: conProducto })
     await escribir(nodo.querySelector('#telefono'), '123')
     await clic(nodo.querySelector('.boton-finalizar'))
     expect(texto(nodo)).toContain('Ingresa un celular válido')
-    expect(enviar).not.toHaveBeenCalled()
+    expect(comprasEnviadas(enviar).length).toBe(0)
   })
 
   it('56. Checkout precarga los datos del perfil', () => {
@@ -571,8 +590,7 @@ describe('LEVEL-UP GAMER - Checkout con la sesión real del backend', () => {
   })
 
   it('87. Tras una compra exitosa recuerda los datos de entrega usados', async () => {
-    spyOn(window, 'fetch').and.resolveTo(new Response(JSON.stringify({ id: 21, total: 80 }), { status: 201 }))
-    localStorage.setItem('saldo:ana@duoc.cl', '50000')
+    simularApi({ saldo: 50000, boleta: { id: 21, total: 80 } })
     const nodo = montarPagina('Checkout', { sesion: { sesion: sesionReal }, carrito: conProducto })
     await escribir(nodo.querySelector('#telefono'), '987654321')
     await escribir(nodo.querySelector('#region'), 'Arica y Parinacota')
@@ -582,6 +600,32 @@ describe('LEVEL-UP GAMER - Checkout con la sesión real del backend', () => {
     expect(ruta(nodo)).toBe('/compra-exitosa/21')
     expect(JSON.parse(localStorage.getItem('datos-envio:ana@duoc.cl'))).toEqual(jasmine.objectContaining({ telefono: '987654321', direccion: 'Pasaje 9' }))
     localStorage.removeItem('envio:21')
+  })
+})
+
+describe('LEVEL-UP GAMER - Saldo en el backend', () => {
+  const conProducto = { carrito: [{ id: 'A', cantidad: 1 }], cantidadTotal: 1 }
+  const sesionReal = { tipo: 'Cliente', nombre: 'Ana', correo: 'ana@duoc.cl', region: 'Arica y Parinacota', comuna: 'Arica', direccion: 'Calle 1' }
+
+  it('92. Si el backend responde 402 por saldo insuficiente, lleva a compra fallida y conserva el carrito', async () => {
+    const vaciar = jasmine.createSpy('vaciar')
+    simularApi({ saldo: 50000, estadoCompra: 402 })
+    const nodo = montarPagina('Checkout', { sesion: { sesion: sesionReal }, carrito: { ...conProducto, vaciarCarrito: vaciar } })
+    await esperar()
+    await escribir(nodo.querySelector('#telefono'), '987654321')
+    await escribir(nodo.querySelector('#region'), 'Arica y Parinacota')
+    await escribir(nodo.querySelector('#comuna'), 'Arica')
+    await escribir(nodo.querySelector('#direccion'), 'Pasaje 9')
+    await clic(nodo.querySelector('.boton-finalizar'))
+    expect(ruta(nodo)).toBe('/compra-fallida')
+    expect(vaciar).not.toHaveBeenCalled()
+  })
+
+  it('93. El carrito muestra el saldo que entrega el backend', async () => {
+    simularApi({ saldo: 12345 })
+    const nodo = montarPagina('Carrito', { sesion: { sesion: sesionReal }, carrito: conProducto })
+    await esperar()
+    expect(texto(nodo)).toContain('$12.345')
   })
 })
 

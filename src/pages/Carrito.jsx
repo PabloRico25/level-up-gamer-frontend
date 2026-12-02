@@ -2,7 +2,7 @@ import { useContext, useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { CarritoContext, ProductosContext, SesionContext } from '../context/tiendaContext.js'
 import { calcularTotales, formatoPrecio } from '../utils/tienda.js'
-import { obtenerSaldo, guardarSaldo } from '../utils/saldo.js' // NUEVO
+import { useSaldo } from '../utils/useSaldo.js'
 
 function Carrito() {
   const { carrito, cambiarCantidad, eliminarDelCarrito } = useContext(CarritoContext)
@@ -13,20 +13,25 @@ function Carrito() {
   const neto = Math.round(total / 1.19)
   const iva = total - neto
   const navigate = useNavigate()
-  const [, setVersion] = useState(0)
   const [montoRecarga, setMontoRecarga] = useState('')
-  const saldo = sesion ? obtenerSaldo(sesion.correo) : 0
-  function agregarSaldo() {
+  const [errorSaldo, setErrorSaldo] = useState('')
+  const { saldo: saldoServidor, error: errorConsulta, recargar } = useSaldo(sesion)
+  const saldo = saldoServidor ?? 0
+  async function agregarSaldo() {
     const monto = Math.floor(Number(montoRecarga))
     if (!sesion || !(monto > 0)) return
-    guardarSaldo(sesion.correo, saldo + monto)
-    setMontoRecarga('')
-    setVersion(v => v + 1)
+    try {
+      await recargar(monto)
+      setMontoRecarga('')
+      setErrorSaldo('')
+    } catch (err) {
+      setErrorSaldo(err.message)
+    }
   }
   function finalizarCompra() {
     if (!items.length) return
     if (!sesion) { navigate('/login'); return }
-    if (total > saldo) { navigate('/compra-fallida', { state: { total, saldo } }); return }
+    if (saldoServidor !== null && total > saldo) { navigate('/compra-fallida', { state: { total, saldo } }); return }
     navigate('/checkout')
   }
   if (sesion?.tipo === 'Vendedor') return <Navigate to="/admin/productos" replace />
@@ -68,6 +73,7 @@ function Carrito() {
                 <input className="form-control" id="recarga-saldo" autoComplete="off" type="number" min="1" step="1" placeholder="Monto en pesos" value={montoRecarga} onChange={e => setMontoRecarga(e.target.value)} />
                 <button type="button" className="btn btn-outline-levelup boton-recarga" onClick={agregarSaldo}>Agregar</button>
               </div>
+              {(errorSaldo || errorConsulta) && <p className="error" role="alert">{errorSaldo || errorConsulta}</p>}
             </div>}
             <button type="button" className="btn btn-levelup boton-finalizar" disabled={!items.length} onClick={finalizarCompra}>Finalizar compra</button>
             {!sesion && <p className="mensaje-duoc-carrito">Inicia sesión con tu cuenta Duoc para aplicar el descuento.</p>}

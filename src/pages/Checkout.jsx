@@ -3,7 +3,7 @@ import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { comprar } from '../api/boletasApi.js'
 import { CarritoContext, ProductosContext, SesionContext } from '../context/tiendaContext.js'
 import { calcularTotales, formatoPrecio } from '../utils/tienda.js'
-import { obtenerSaldo, guardarSaldo } from '../utils/saldo.js'
+import { useSaldo } from '../utils/useSaldo.js'
 import { regiones } from '../utils/regiones.js'
 import { guardarDatosEnvio, obtenerDatosEnvio } from '../utils/envio.js'
 
@@ -30,7 +30,8 @@ function Checkout() {
     const [finalizado, setFinalizado] = useState(false)
     const items = carrito.map(item => ({ ...productos.find(p => p.id === item.id), cantidad: item.cantidad }))
     const { subtotal, descuento, total } = calcularTotales(carrito, productos, sesion?.correo)
-    const saldo = sesion ? obtenerSaldo(sesion.correo) : 0
+    const { saldo: saldoServidor, refrescar } = useSaldo(sesion)
+    const saldo = saldoServidor ?? 0
     const regionSeleccionada = regiones.find(r => r.nombre === datos.region)
 
     function cambiar(e) {
@@ -54,11 +55,10 @@ function Checkout() {
         const nuevos = validar()
         setErrores(nuevos)
         if (Object.keys(nuevos).length) return
-        if (total > saldo) { navigate('/compra-fallida', { state: { total, saldo } }); return }
+        if (saldoServidor !== null && total > saldo) { navigate('/compra-fallida', { state: { total, saldo } }); return }
         bloqueo.current = true; setComprando(true); setErrorCompra('')
         try {
             const boleta = await comprar(carrito)
-            guardarSaldo(sesion.correo, saldo - boleta.total)
             localStorage.setItem(`envio:${boleta.id}`, JSON.stringify(datos))
             guardarDatosEnvio(sesion.correo, datos)
             setFinalizado(true)
@@ -66,6 +66,11 @@ function Checkout() {
             await recargar()
             navigate(`/compra-exitosa/${boleta.id}`, { state: { total: boleta.total } })
         } catch (err) {
+            if (err.estado === 402) {
+                const actual = await refrescar()
+                navigate('/compra-fallida', { state: { total, saldo: actual ?? saldo } })
+                return
+            }
             setErrorCompra(err.message + ' El carrito se conserva. Si hubo un corte de conexión, revisa Mis compras antes de volver a confirmar.')
             await recargar()
         } finally { bloqueo.current = false; setComprando(false) }
