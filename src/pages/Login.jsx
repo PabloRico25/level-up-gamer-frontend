@@ -55,10 +55,15 @@ function Login() {
     try {
 
       // Enviar credenciales a Spring Boot
-      await guardarSesion(correoLimpio, contrasena)
+      const respuesta = await guardarSesion(correoLimpio, contrasena)
 
-      // Volver al inicio si el login es correcto
-      navigate('/')
+      // El vendedor no usa la tienda: va directo a su panel, sin pasar por el inicio
+      if (respuesta?.usuario?.tipo === 'VENDEDOR') {
+        navigate('/admin/productos', { replace: true })
+      } else {
+        // Volver al inicio si el login es correcto
+        navigate('/')
+      }
 
     } catch (error) {
 

@@ -119,6 +119,22 @@ p {
 }
 
 
+.admin-salir {
+    padding: 12px 0 0;
+    background: none;
+    border: 0;
+    border-top: 1px solid #343a40;
+    text-align: left;
+    color: #a3a8ac;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+.admin-salir:hover {
+    color: #97fd85;
+}
+
+
 /* Contenido */
 
 .admin-contenido {

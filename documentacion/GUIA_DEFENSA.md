@@ -7,7 +7,7 @@ Antes de empezar, dejar abiertos:
 - Frontend corriendo (`npm run dev`) en `http://localhost:5173`, con una ventana normal y otra con la vista de celular (F12 → modo dispositivo).
 - Tres sesiones listas: **administrador**, **vendedor** y **cliente** (correo `@duoc.cl` para mostrar el descuento).
 - GitHub con el historial de commits de ambos repositorios.
-- Resultado de `npm test` (93 pruebas) y `coverage/.../index.html`.
+- Resultado de `npm test` (96 pruebas) y `coverage/.../index.html`.
 
 ## Reparto sugerido del tiempo
 
@@ -46,7 +46,7 @@ Antes de empezar, dejar abiertos:
 - **Pregunta probable:** «¿Por qué no usaron el JavaScript de Bootstrap para el menú?» → React controla el estado (`menuAbierto`) y así el menú se cierra al navegar y `aria-expanded` queda sincronizado.
 
 ### IE2.3.2 – Pruebas unitarias (7 %)
-- **Mostrar:** `npm test` en vivo (93 aprobadas) y el informe de cobertura (≈ 86 % de líneas).
+- **Mostrar:** `npm test` en vivo (96 aprobadas) y el informe de cobertura (≈ 86 % de líneas).
 - **Explicar los conceptos:** prueba unitaria vs. integración; espías (`spyOn(window, 'fetch')`) para no depender del backend; renderizado condicional (mensajes de error), props, estado y eventos (clic, escritura, envío).
 - **Código:** `tests/componentes.spec.js`, `tests/validaciones.spec.js`, `tests/ui-entry.jsx`, `karma.conf.cjs`. Documento: `documentacion/COBERTURA_PRUEBAS.md`.
 - **Ejemplo para contar:** la prueba 85 nació de un error real: el checkout no se completaba solo porque `/auth/me` no trae la dirección; se arregló y se agregó la prueba con la sesión real.
