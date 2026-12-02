@@ -5,15 +5,27 @@ import {
   NavLink,
   Navigate,
   Outlet,
-  useLocation
+  useLocation,
+  useNavigate
 } from 'react-router-dom'
 
 import { SesionContext } from '../context/tiendaContext.js'
 
 function AdminLayout() {
 
-  const { sesion, cargandoSesion } = useContext(SesionContext)
+  const { sesion, cargandoSesion, cerrarSesion } = useContext(SesionContext)
   const { pathname } = useLocation()
+  const navigate = useNavigate()
+
+  // El panel no tiene la barra de la tienda, así que necesita su propia salida
+  async function salir() {
+    try {
+      await cerrarSesion()
+    } catch (error) {
+      console.error('Error al cerrar sesión:', error.message)
+    }
+    navigate('/login')
+  }
 
   // Esperar mientras se recupera la sesión
   if (cargandoSesion) {
@@ -115,9 +127,15 @@ function AdminLayout() {
 
         </nav>
 
-        <Link to="/" className="admin-volver">
-          ← Volver a la tienda
-        </Link>
+        {esAdministrador && (
+          <Link to="/" className="admin-volver">
+            ← Volver a la tienda
+          </Link>
+        )}
+
+        <button type="button" className="admin-salir" onClick={salir}>
+          Cerrar sesión
+        </button>
 
       </aside>
 

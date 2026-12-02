@@ -86,10 +86,10 @@ window.LevelUpTest = {
   },
 
   // Rutas protegidas: RutaSesion (/privado) y AdminLayout (/admin/...)
-  renderProtegida(contenedor, url, sesion = null, cargandoSesion = false) {
+  renderProtegida(contenedor, url, sesion = null, cargandoSesion = false, cerrarSesion = async () => {}) {
     return montar(contenedor,
       <MemoryRouter initialEntries={[url]}>
-        <SesionContext.Provider value={{ sesion, cargandoSesion }}>
+        <SesionContext.Provider value={{ sesion, cargandoSesion, cerrarSesion }}>
           <Routes>
             <Route path="/privado" element={<RutaSesion><p id="contenido">Contenido privado</p></RutaSesion>} />
             <Route path="/admin" element={<AdminLayout />}>

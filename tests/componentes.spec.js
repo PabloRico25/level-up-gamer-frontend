@@ -13,10 +13,10 @@ function montarPagina(nombre, opciones) {
   montados.push(() => { quitar(); nodo.remove() })
   return nodo
 }
-function montarProtegida(url, sesion, cargando) {
+function montarProtegida(url, sesion, cargando, cerrarSesion) {
   const nodo = document.createElement('div')
   document.body.appendChild(nodo)
-  const quitar = window.LevelUpTest.renderProtegida(nodo, url, sesion, cargando)
+  const quitar = window.LevelUpTest.renderProtegida(nodo, url, sesion, cargando, cerrarSesion)
   montados.push(() => { quitar(); nodo.remove() })
   return nodo
 }
@@ -314,6 +314,20 @@ describe('LEVEL-UP GAMER - Rutas protegidas', () => {
     const nodo = montarProtegida('/admin/usuarios', { tipo: 'Administrador', nombre: 'Root' })
     expect(nodo.querySelector('#contenido').textContent).toBe('Usuarios admin')
     expect(nodo.querySelector('.admin-menu').textContent).toContain('Usuarios')
+  })
+
+  it('95. El panel tiene botón para cerrar sesión y lleva al login', async () => {
+    const cerrarSesion = jasmine.createSpy('cerrarSesion').and.resolveTo()
+    const nodo = montarProtegida('/admin/usuarios', { tipo: 'Administrador', nombre: 'Root' }, false, cerrarSesion)
+    await clic(nodo.querySelector('.admin-salir'))
+    expect(cerrarSesion).toHaveBeenCalledTimes(1)
+    expect(ruta(nodo)).toBe('/login')
+  })
+
+  it('96. El vendedor puede cerrar sesión y no ve el enlace a la tienda', () => {
+    const nodo = montarProtegida('/admin/productos', { tipo: 'Vendedor', nombre: 'Vale' })
+    expect(nodo.querySelector('.admin-salir')).not.toBeNull()
+    expect(nodo.querySelector('.admin-volver')).toBeNull()
   })
 })
 
