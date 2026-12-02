@@ -1,7 +1,7 @@
 /* global describe, it, expect, jasmine */
 import {
   formatoPrecio, correoDuoc, calcularTotales, filtrarProductos,
-  limitarCantidad, validarCorreo, validarRun
+  limitarCantidad, validarCorreo, validarRun, enStockCritico
 } from '../src/utils/tienda.js'
 
 const lista = [
@@ -69,5 +69,12 @@ describe('LEVEL-UP GAMER - Pruebas unitarias', () => {
     expect(nodo.querySelector('button').disabled).toBeTrue()
     quitar()
     nodo.remove()
+  })
+
+  it('76. Detecta stock crítico cuando el stock es igual o menor al crítico', () => {
+    expect(enStockCritico({ stock: 5, stockCritico: 5 })).toBeTrue()
+    expect(enStockCritico({ stock: 3, stockCritico: 5 })).toBeTrue()
+    expect(enStockCritico({ stock: 6, stockCritico: 5 })).toBeFalse()
+    expect(enStockCritico({ stock: 0, stockCritico: null })).toBeFalse()
   })
 })
