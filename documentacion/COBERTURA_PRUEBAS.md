@@ -28,9 +28,9 @@ El informe HTML queda en `coverage/<navegador>/index.html` y el resumen en `cove
 | Funciones de la tienda | `tests/tienda.spec.js` | 14 | 14 aprobadas |
 | Capa de acceso a la API | `tests/api.spec.js` | 10 | 10 aprobadas |
 | Integración de interfaz | `tests/integracion.spec.js` | 4 | 4 aprobadas |
-| Componentes React | `tests/componentes.spec.js` | 56 | 56 aprobadas |
+| Componentes React | `tests/componentes.spec.js` | 57 | 57 aprobadas |
 | Reglas de formularios (Anexo) | `tests/validaciones.spec.js` | 9 | 9 aprobadas |
-| **Total Karma** | | **93** | **93 aprobadas, 0 fallidas** |
+| **Total Karma** | | **94** | **94 aprobadas, 0 fallidas** |
 | Humo (Node) | `tests/node-smoke.mjs` | 12 | 12 aprobadas |
 
 La suite completa se ejecutó tres veces seguidas con el mismo resultado (sin pruebas inestables).
@@ -46,7 +46,7 @@ Las pruebas de componentes montan cada página con `createRoot` dentro de un `Me
 | **Props** | `ProductCard` muestra nombre y precio recibidos y usa el `id` al agregar (57); botón desactivado sin stock (58); vendedor no ve el botón (integración) |
 | **Estado de formularios** | Selects dependientes región → comuna en Registro (27) y en el admin (68), Checkout precarga el perfil (56), Contacto se limpia tras enviar (33), la recarga suma el monto en el backend y lo muestra (53), el carrito muestra el saldo del backend (93), un 402 lleva a compra fallida (92) |
 | **Eventos (clic, escritura, envío)** | Envío de Login con correo normalizado (25), registro válido envía el JSON correcto al backend (31), el admin crea un usuario con el RUN limpio (69), botón hamburguesa abre y cierra el menú (37), Salir cierra sesión (38), suscripción al newsletter con validación (75), doble clic envía una sola compra (integración) |
-| **Roles y rutas protegidas** | `RutaSesion`: sin sesión → login (39), cliente ve el contenido (41), vendedor → órdenes (42). `AdminLayout`: cliente bloqueado (43), vendedor limitado a sus rutas (44), administrador ve el menú (45). Vendedor no usa el carrito (54) |
+| **Roles y rutas protegidas** | `RutaSesion`: sin sesión → login (39), cliente ve el contenido (41), vendedor → órdenes (42). `AdminLayout`: cliente bloqueado (43), vendedor limitado a sus rutas (44), administrador ve el menú (45). Vendedor no usa el carrito (54), un vendedor que inicia sesión va directo a su panel, sin pasar por el inicio (94) |
 | **Panel admin: categorías y stock crítico** | Listado de categorías con cantidad de productos y eliminar bloqueado si tiene productos (79), no crea vacías ni repetidas (80), crear (81), renombrar y recargar productos (82), error 409 del backend al eliminar (83), filtro de productos en stock crítico (84) |
 | **Checkout con la sesión real del backend** | `/auth/me` no trae la dirección: precarga desde los datos recordados (85), campos vacíos si no hay datos (86) y guarda los datos tras una compra exitosa (87). Estas pruebas nacieron de un error real encontrado al capturar las figuras del manual |
 | **Flujo de compra** | Sin sesión → login (51), saldo insuficiente → compra fallida (52), compra exitosa vacía el carrito y recarga el catálogo, stock insuficiente conserva el carrito (integración), compra exitosa muestra boleta y datos de entrega (48) |
@@ -76,7 +76,7 @@ Medida con Istanbul sobre los archivos de `src/` que cargan las pruebas.
 | src/pages/CompraExitosa.jsx | 83.33% | 100% | 100% | 100% |
 | src/pages/CompraFallida.jsx | 100% | 100% | 100% | 100% |
 | src/pages/Contacto.jsx | 100% | 100% | 100% | 100% |
-| src/pages/Login.jsx | 94.59% | 90% | 100% | 94.59% |
+| src/pages/Login.jsx | 94.87% | 90.9% | 100% | 94.87% |
 | src/pages/Registro.jsx | 78.7% | 70.58% | 91.66% | 78.09% |
 | src/services/authApi.js | 25% | 16.66% | 25% | 37.03% |
 | src/services/usuariosApi.js | 61.53% | 100% | 16.66% | 100% |
@@ -85,7 +85,7 @@ Medida con Istanbul sobre los archivos de `src/` que cargan las pruebas.
 | src/utils/useSaldo.js | 88.88% | 83.33% | 100% | 90.9% |
 | src/utils/validaciones.js | 84.41% | 83.52% | 100% | 98.03% |
 | src/utils/tienda.js | 80.48% | 58.97% | 80% | 85.29% |
-| **Total** | **80.55%** (638/792) | **75.35%** (474/629) | **80.11%** (145/181) | **86.5%** (545/630) |
+| **Total** | **80.6%** (640/794) | **75.43%** (476/631) | **80.11%** (145/181) | **86.55%** (547/632) |
 
 Notas:
 - `authApi.js` aparece bajo porque la renovación del token (`/refresh`) y el cierre de sesión contra el servidor no se prueban en el navegador; el login y el registro sí.
