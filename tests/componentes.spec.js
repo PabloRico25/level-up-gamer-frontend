@@ -94,6 +94,15 @@ describe('LEVEL-UP GAMER - Login', () => {
     expect(ruta(nodo)).toBe('/')
   })
 
+  it('94. Un vendedor que inicia sesión va directo a su panel, sin pasar por el inicio', async () => {
+    const iniciarSesion = jasmine.createSpy('iniciarSesion').and.resolveTo({ usuario: { tipo: 'VENDEDOR' } })
+    const nodo = montarPagina('Login', { sesion: { iniciarSesion } })
+    await escribir(nodo.querySelector('#correo'), 'vendedor@duoc.cl')
+    await escribir(nodo.querySelector('#contrasena'), '1234')
+    await clic(nodo.querySelector('.boton-login'))
+    expect(ruta(nodo)).toBe('/admin/productos')
+  })
+
   it('66. Solo acepta correos @duoc.cl, @profesor.duoc.cl o @gmail.com', async () => {
     const iniciarSesion = jasmine.createSpy('iniciarSesion')
     const nodo = montarPagina('Login', { sesion: { iniciarSesion } })
