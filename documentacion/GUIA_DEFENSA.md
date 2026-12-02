@@ -33,7 +33,7 @@ Antes de empezar, dejar abiertos:
 - **Código:** `src/utils/validaciones.js` (reglas compartidas), `src/pages/Login.jsx`, `src/pages/Registro.jsx`, `src/pages/AdminUsuarioFormulario.jsx`.
 - **Decisiones que hay que saber justificar** (tabla completa en el ERS v2):
   - Login 4–10 caracteres (Anexo). Registro y panel 8–10: 8 lo exige el backend y 10 asegura que toda cuenta pueda iniciar sesión.
-  - Precio entero mayor que 0 y fecha de nacimiento obligatoria: el Anexo dice otra cosa, pero el backend y la base de datos lo exigen; el frontend no envía datos que el servidor rechazaría.
+  - Fecha de nacimiento opcional (si se indica, 18 años) y precio de 0 o más: como pide el Anexo, con la migración V4 y la misma regla en frontend y backend. El precio no admite decimales: el peso chileno no los usa y la columna es BIGINT.
 - **Pregunta probable:** «¿Basta con validar en el frontend?» → no; el backend vuelve a validar con Bean Validation y responde 400 con el error por campo. Los formularios del panel muestran ese error bajo cada campo; el registro muestra un mensaje general.
 
 ### IE1.3.2 – Repositorio colaborativo (7 %)
@@ -65,5 +65,8 @@ Antes de empezar, dejar abiertos:
 
 ## Preguntas generales para preparar
 - ¿Qué hace el sistema si el backend está apagado? → mensaje «No se pudo conectar con el servidor» y el carrito se conserva.
-- ¿Por qué el saldo y el IVA se guardan en el navegador? → el pago es académico (simulado); la boleta real con subtotal, descuento y total sí se guarda en MySQL. Está declarado en el ERS (restricciones).
-- ¿Qué cambiarían con más tiempo? → guardar saldo y dirección en el backend (migración V4), precio con decimales y fecha opcional como pide el Anexo.
+- ¿Dónde vive el saldo? → en el backend: columna `usuario.saldo` (migración V5, por defecto 50.000, nunca negativa). La compra lo cobra dentro de la misma transacción con un `update ... where saldo >= monto`; si no alcanza responde 402 y no cambia nada. Se consulta y recarga con `GET /api/v1/saldo` y `POST /api/v1/saldo/recarga`. El IVA desglosado y la dirección de entrega sí quedan en el navegador.
+- ¿Por qué no aceptan decimales en el precio? → el peso chileno no tiene centavos y la columna es `BIGINT`; está declarado como decisión en el ERS.
+- ¿Por qué el RUN se rechaza con guion? → el Anexo pide el RUN sin puntos ni guion; la validación lo exige así en frontend y backend.
+- ¿Y el largo de la contraseña? → el registro exige 8 a 10 caracteres; el login acepta 4 a 10 para no bloquear cuentas antiguas.
+- ¿Qué cambiarían con más tiempo? → guardar la dirección en el backend y un historial de movimientos del saldo (recargas y cobros).
