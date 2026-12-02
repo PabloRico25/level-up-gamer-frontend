@@ -39,7 +39,7 @@ function ProductCard({ producto }) {
       {/* Botón carrito */}
       {sesion?.tipo !== 'Vendedor' && <button
         type="button"
-        className="boton-agregar"
+        className="btn btn-levelup boton-agregar"
         onClick={() => agregarAlCarrito(producto.id)}
         disabled={producto.stock <= 0}
       >

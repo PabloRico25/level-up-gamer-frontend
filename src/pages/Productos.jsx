@@ -1,6 +1,6 @@
 
 import { useState, useContext } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { ProductosContext } from '../context/tiendaContext.js'
 import ProductCard from '../components/ProductCard.jsx'
 
@@ -11,7 +11,8 @@ function Productos() {
 
   // Estados de los filtros
   const [busqueda, setBusqueda] = useState('')
-  const [categoria, setCategoria] = useState('todos')
+  const [params] = useSearchParams()
+  const [categoria, setCategoria] = useState(params.get('categoria') || 'todos')
   const [orden, setOrden] = useState('normal')
 
   // Obtener categorías
@@ -56,30 +57,39 @@ function Productos() {
         </div>
 
         {/* Filtros */}
-        <div className="filtros-productos">
+        <div className="filtros-productos row g-3">
 
           {/* Buscar */}
-          <div className="campo-filtro">
-            <label htmlFor="buscar-producto">
+          <div className="campo-filtro col-12 col-md-4">
+            <label className="form-label" htmlFor="buscar-producto">
               Buscar producto
             </label>
 
-            <input
+            <input className="form-control"
               type="text"
               id="buscar-producto"
               placeholder="Nombre del producto"
+              list="sugerencias-productos"
+              autoComplete="off"
+              maxLength={100}
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
             />
+            {/* Sugerencias con los nombres del catálogo */}
+            <datalist id="sugerencias-productos">
+              {productos.map(producto => (
+                <option key={producto.id} value={producto.nombre} />
+              ))}
+            </datalist>
           </div>
 
           {/* Categorías */}
-          <div className="campo-filtro">
-            <label htmlFor="filtro-categoria">
+          <div className="campo-filtro col-12 col-md-4">
+            <label className="form-label" htmlFor="filtro-categoria">
               Categoría
             </label>
 
-            <select
+            <select className="form-select"
               id="filtro-categoria"
               value={categoria}
               onChange={(e) => setCategoria(e.target.value)}
@@ -97,12 +107,12 @@ function Productos() {
           </div>
 
           {/* Ordenar */}
-          <div className="campo-filtro">
-            <label htmlFor="orden-precio">
+          <div className="campo-filtro col-12 col-md-4">
+            <label className="form-label" htmlFor="orden-precio">
               Ordenar por precio
             </label>
 
-            <select
+            <select className="form-select"
               id="orden-precio"
               value={orden}
               onChange={(e) => setOrden(e.target.value)}
@@ -131,13 +141,12 @@ function Productos() {
         </p>
 
         {/* Catálogo */}
-        <div className="productos-grid">
+        <div className="row g-4">
 
           {productosFiltrados.map(producto => (
-            <ProductCard
-              key={producto.id}
-              producto={producto}
-            />
+            <div className="col-12 col-sm-6 col-lg-4 col-xl-3" key={producto.id}>
+              <ProductCard producto={producto} />
+            </div>
           ))}
 
         </div>
