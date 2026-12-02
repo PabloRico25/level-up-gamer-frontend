@@ -2,6 +2,8 @@
 import { useContext, useState } from 'react'
 import { SesionContext } from '../context/tiendaContext.js'
 import { Link, useNavigate } from 'react-router-dom'
+import { validarCorreo } from '../utils/tienda.js'
+import { LIMITES, MENSAJE_DOMINIO, errorContrasenaLogin } from '../utils/validaciones.js'
 
 function Login() {
 
@@ -32,11 +34,14 @@ function Login() {
     } else if (!correoValido.test(correoLimpio)) {
       nuevosErrores.correo =
         'Ingresa un correo electrónico válido.'
+    } else if (!validarCorreo(correoLimpio)) {
+      nuevosErrores.correo = MENSAJE_DOMINIO
     }
 
-    // Validar contraseña
-    if (!contrasena) {
-      nuevosErrores.contrasena = 'Ingresa tu contraseña.'
+    // Validar contraseña (Anexo 1: requerida, entre 4 y 10 caracteres)
+    const errorClave = errorContrasenaLogin(contrasena)
+    if (errorClave) {
+      nuevosErrores.contrasena = errorClave
     }
 
     if (Object.keys(nuevosErrores).length > 0) {
@@ -104,17 +109,18 @@ function Login() {
 
           {/* Correo */}
           <div className="campo-login">
-            <label htmlFor="correo">
+            <label className="form-label" htmlFor="correo">
               Correo electrónico
             </label>
 
             <input
               id="correo"
               type="email"
+              autoComplete="email"
               maxLength={100}
               value={correo}
               onChange={(e) => setCorreo(e.target.value)}
-              className={errores.correo ? 'campo-error' : ''}
+              className={`form-control ${errores.correo ? 'campo-error' : ''}`}
               disabled={cargando}
             />
 
@@ -123,16 +129,18 @@ function Login() {
 
           {/* Contraseña */}
           <div className="campo-login">
-            <label htmlFor="contrasena">
+            <label className="form-label" htmlFor="contrasena">
               Contraseña
             </label>
 
             <input
               id="contrasena"
               type="password"
+              autoComplete="current-password"
+              maxLength={LIMITES.loginMax}
               value={contrasena}
               onChange={(e) => setContrasena(e.target.value)}
-              className={errores.contrasena ? 'campo-error' : ''}
+              className={`form-control ${errores.contrasena ? 'campo-error' : ''}`}
               disabled={cargando}
             />
 
@@ -141,7 +149,7 @@ function Login() {
 
           <button
             type="submit"
-            className="boton-login"
+            className="btn btn-levelup boton-login"
             disabled={cargando}
           >
             {cargando ? 'Ingresando...' : 'Ingresar'}

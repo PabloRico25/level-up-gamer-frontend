@@ -2,26 +2,9 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { registrarUsuario as registrarUsuarioApi } from '../services/authApi.js'
-
-// Regiones y comunas del proyecto original
-const regiones = [
-  { nombre: 'Arica y Parinacota', comunas: ['Arica', 'Camarones', 'Putre', 'General Lagos'] },
-  { nombre: 'Tarapacá', comunas: ['Iquique', 'Alto Hospicio', 'Pozo Almonte'] },
-  { nombre: 'Antofagasta', comunas: ['Antofagasta', 'Calama', 'Tocopilla'] },
-  { nombre: 'Atacama', comunas: ['Copiapó', 'Caldera', 'Vallenar'] },
-  { nombre: 'Coquimbo', comunas: ['La Serena', 'Coquimbo', 'Ovalle'] },
-  { nombre: 'Valparaíso', comunas: ['Valparaíso', 'Viña del Mar', 'Quilpué', 'Villa Alemana'] },
-  { nombre: 'Metropolitana de Santiago', comunas: ['Santiago', 'Maipú', 'Puente Alto', 'La Florida', 'Las Condes', 'Providencia', 'Ñuñoa'] },
-  { nombre: "O'Higgins", comunas: ['Rancagua', 'Machalí', 'San Fernando'] },
-  { nombre: 'Maule', comunas: ['Talca', 'Curicó', 'Linares'] },
-  { nombre: 'Ñuble', comunas: ['Chillán', 'Chillán Viejo', 'San Carlos'] },
-  { nombre: 'Biobío', comunas: ['Concepción', 'Talcahuano', 'Los Ángeles', 'San Pedro de la Paz'] },
-  { nombre: 'La Araucanía', comunas: ['Temuco', 'Padre Las Casas', 'Villarrica'] },
-  { nombre: 'Los Ríos', comunas: ['Valdivia', 'La Unión', 'Río Bueno'] },
-  { nombre: 'Los Lagos', comunas: ['Puerto Montt', 'Osorno', 'Castro'] },
-  { nombre: 'Aysén', comunas: ['Coyhaique', 'Aysén', 'Chile Chico'] },
-  { nombre: 'Magallanes y la Antártica Chilena', comunas: ['Punta Arenas', 'Puerto Natales', 'Porvenir'] }
-]
+import { regiones } from '../utils/regiones.js'
+import { LIMITES } from '../utils/validaciones.js'
+import { guardarDatosEnvio } from '../utils/envio.js'
 
 const datosIniciales = {
   run: '',
@@ -152,7 +135,7 @@ function Registro() {
       apellidos: datos.apellidos.trim(),
       correo: datos.correo.trim().toLowerCase(),
       contrasena: datos.contrasena,
-      fechaNacimiento: datos.fechaNacimiento,
+      fechaNacimiento: datos.fechaNacimiento || undefined,
       region: datos.region,
       comuna: datos.comuna,
       direccion: datos.direccion.trim()
@@ -198,9 +181,9 @@ function Registro() {
     // Validar contraseña
     if (!usuario.contrasena) {
       nuevosErrores.contrasena = 'Ingresa una contraseña.'
-    } else if (usuario.contrasena.length < 8 || usuario.contrasena.length > 72) {
+    } else if (usuario.contrasena.length < LIMITES.contrasenaMin || usuario.contrasena.length > LIMITES.contrasenaMax) {
       nuevosErrores.contrasena =
-        'La contraseña debe tener entre 8 y 72 caracteres.'
+        `La contraseña debe tener entre ${LIMITES.contrasenaMin} y ${LIMITES.contrasenaMax} caracteres.`
     }
 
     // Repetir contraseña
@@ -213,10 +196,7 @@ function Registro() {
     }
 
     // Fecha de nacimiento
-    if (!datos.fechaNacimiento) {
-      nuevosErrores.fechaNacimiento =
-        'Selecciona tu fecha de nacimiento.'
-    } else if (!esMayorDeEdad(datos.fechaNacimiento)) {
+    if (datos.fechaNacimiento && !esMayorDeEdad(datos.fechaNacimiento)) {
       nuevosErrores.fechaNacimiento =
         'Debes tener al menos 18 años para registrarte.'
     }
@@ -252,6 +232,9 @@ function Registro() {
 
       // Enviar los datos a Spring Boot
       await registrarUsuarioApi(usuario)
+
+      // Recordar la dirección para precargar el checkout
+      guardarDatosEnvio(usuario.correo, { nombre: `${usuario.nombre} ${usuario.apellidos}`, region: usuario.region, comuna: usuario.comuna, direccion: usuario.direccion })
 
       // Mostrar mensaje de éxito
       setMensaje('Cuenta creada correctamente.')
@@ -291,34 +274,41 @@ function Registro() {
       id: 'run',
       label: 'RUN',
       max: 9,
+      autoComplete: 'off',
       placeholder: '19011022K',
       ayuda: 'Sin puntos ni guion. Ejemplo: 19011022K.'
     },
-    { id: 'nombre', label: 'Nombre', max: 50 },
-    { id: 'apellidos', label: 'Apellidos', max: 100 },
+    { id: 'nombre', label: 'Nombre', max: 50, autoComplete: 'given-name' },
+    { id: 'apellidos', label: 'Apellidos', max: 100, autoComplete: 'family-name' },
     {
       id: 'correo',
       label: 'Correo electrónico',
       tipo: 'email',
       max: 100,
+      autoComplete: 'email',
       ayuda: '@duoc.cl, @profesor.duoc.cl o @gmail.com'
     },
     {
       id: 'contrasena',
       label: 'Contraseña',
       tipo: 'password',
-      ayuda: 'Mínimo 8 caracteres.'
+      max: LIMITES.contrasenaMax,
+      autoComplete: 'new-password',
+      ayuda: `Entre ${LIMITES.contrasenaMin} y ${LIMITES.contrasenaMax} caracteres.`
     },
     {
       id: 'repetirContrasena',
       label: 'Repetir contraseña',
-      tipo: 'password'
+      tipo: 'password',
+      max: LIMITES.contrasenaMax,
+      autoComplete: 'new-password'
     },
     {
       id: 'fechaNacimiento',
-      label: 'Fecha de nacimiento',
+      label: 'Fecha de nacimiento (opcional)',
       tipo: 'date',
-      ayuda: 'Debes tener al menos 18 años.'
+      autoComplete: 'bday',
+      ayuda: 'Si la indicas, debes tener al menos 18 años.'
     }
   ]
 
@@ -356,7 +346,7 @@ function Registro() {
 
               <div className="campo-registro" key={campo.id}>
 
-                <label htmlFor={campo.id}>
+                <label className="form-label" htmlFor={campo.id}>
                   {campo.label}
                 </label>
 
@@ -365,12 +355,13 @@ function Registro() {
                   name={campo.id}
                   type={campo.tipo || 'text'}
                   maxLength={campo.max}
+                  autoComplete={campo.autoComplete}
                   max={campo.tipo === 'date' ? maxFecha : undefined}
                   placeholder={campo.placeholder || ''}
                   value={datos[campo.id]}
                   onChange={cambiarCampo}
                   disabled={cargando}
-                  className={errores[campo.id] ? 'campo-error' : ''}
+                  className={`form-control ${errores[campo.id] ? 'campo-error' : ''}`}
                 />
 
                 {campo.ayuda && <small>{campo.ayuda}</small>}
@@ -385,15 +376,16 @@ function Registro() {
             {/* Región */}
             <div className="campo-registro">
 
-              <label htmlFor="region">Región</label>
+              <label className="form-label" htmlFor="region">Región</label>
 
               <select
                 id="region"
+                autoComplete="address-level1"
                 name="region"
                 value={datos.region}
                 onChange={cambiarCampo}
                 disabled={cargando}
-                className={errores.region ? 'campo-error' : ''}
+                className={`form-select ${errores.region ? 'campo-error' : ''}`}
               >
 
                 <option value="">Selecciona una región</option>
@@ -412,15 +404,16 @@ function Registro() {
             {/* Comuna */}
             <div className="campo-registro">
 
-              <label htmlFor="comuna">Comuna</label>
+              <label className="form-label" htmlFor="comuna">Comuna</label>
 
               <select
                 id="comuna"
+                autoComplete="address-level2"
                 name="comuna"
                 value={datos.comuna}
                 onChange={cambiarCampo}
                 disabled={cargando || !datos.region}
-                className={errores.comuna ? 'campo-error' : ''}
+                className={`form-select ${errores.comuna ? 'campo-error' : ''}`}
               >
 
                 <option value="">Selecciona una comuna</option>
@@ -439,17 +432,18 @@ function Registro() {
             {/* Dirección */}
             <div className="campo-registro campo-completo">
 
-              <label htmlFor="direccion">Dirección</label>
+              <label className="form-label" htmlFor="direccion">Dirección</label>
 
               <input
                 id="direccion"
                 name="direccion"
                 type="text"
+                autoComplete="street-address"
                 maxLength={300}
                 value={datos.direccion}
                 onChange={cambiarCampo}
                 disabled={cargando}
-                className={errores.direccion ? 'campo-error' : ''}
+                className={`form-control ${errores.direccion ? 'campo-error' : ''}`}
               />
 
               <p className="error">{errores.direccion}</p>
@@ -459,7 +453,7 @@ function Registro() {
 
           <button
             type="submit"
-            className="boton-registro"
+            className="btn btn-levelup boton-registro"
             disabled={cargando}
           >
             {cargando ? 'Creando cuenta...' : 'Crear cuenta'}

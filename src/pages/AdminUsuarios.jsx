@@ -164,7 +164,7 @@ function AdminUsuarios() {
             GESTIÓN DE USUARIOS
           </p>
 
-          <h1>Usuarios</h1><Link className="admin-boton" to="/admin/usuario-nuevo">Crear usuario</Link>
+          <h1>Usuarios</h1><Link className="btn btn-levelup admin-boton" to="/admin/usuario-nuevo">Crear usuario</Link>
         </div>
 
       </div>
@@ -195,9 +195,9 @@ function AdminUsuarios() {
 
       {!cargando && usuarios.length > 0 && (
 
-        <div className="admin-tabla-contenedor">
+        <div className="admin-tabla-contenedor table-responsive">
 
-          <table className="admin-tabla">
+          <table className="table table-hover align-middle admin-tabla">
 
             <thead>
               <tr>
@@ -236,7 +236,7 @@ function AdminUsuarios() {
 
                     <td>
 
-                      <select
+                      <select className="form-select"
                         aria-label={`Rol de ${usuario.nombre}`}
                         value={rolActual}
                         disabled={

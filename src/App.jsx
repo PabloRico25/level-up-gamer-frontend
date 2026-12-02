@@ -20,8 +20,15 @@ import AdminProductos from './pages/AdminProductos.jsx'
 import AdminProductoFormulario from './pages/AdminProductoFormulario.jsx'
 import AdminProductoDetalle from './pages/AdminProductoDetalle.jsx'
 import AdminUsuarios from './pages/AdminUsuarios.jsx'
+import AdminCategorias from './pages/AdminCategorias.jsx'
 import AdminUsuarioFormulario from './pages/AdminUsuarioFormulario.jsx'
 import AdminUsuarioDetalle from './pages/AdminUsuarioDetalle.jsx'
+import CompraFallida from './pages/CompraFallida.jsx'
+import Checkout from './pages/Checkout.jsx'
+import CompraExitosa from './pages/CompraExitosa.jsx'
+import SoloTienda from './components/SoloTienda.jsx'
+import Categorias from './pages/Categorias.jsx'
+import Ofertas from './pages/Ofertas.jsx'
 
 function App() {
   const { pathname } = useLocation()
@@ -29,18 +36,23 @@ function App() {
   return <>
     {!esAdmin && <><div className="barra-duoc">COMUNIDAD DUOC · 20% de descuento con tu cuenta Duoc</div><Navbar /></>}
     <Routes>
-      <Route path="/" element={<Inicio/>}/>
+      <Route path="/" element={<SoloTienda><Inicio/></SoloTienda>}/>
       <Route path="/productos" element={<Productos/>}/>
       <Route path="/detalle-producto" element={<DetalleProducto/>}/>
       <Route path="/carrito" element={<Carrito/>}/>
+      <Route path="/compra-fallida" element={<RutaSesion><CompraFallida/></RutaSesion>}/>
+      <Route path="/checkout" element={<RutaSesion><Checkout/></RutaSesion>}/>
+      <Route path="/compra-exitosa/:id" element={<RutaSesion><CompraExitosa/></RutaSesion>}/>
       <Route path="/mis-compras" element={<RutaSesion><Boletas/></RutaSesion>}/>
       <Route path="/boleta/:id" element={<RutaSesion><BoletaDetalle/></RutaSesion>}/>
       <Route path="/login" element={<Login/>}/>
       <Route path="/registro" element={<Registro/>}/>
-      <Route path="/nosotros" element={<Nosotros/>}/>
-      <Route path="/blog" element={<Blog/>}/>
+      <Route path="/nosotros" element={<SoloTienda><Nosotros/></SoloTienda>}/>
+      <Route path="/blog" element={<SoloTienda><Blog/></SoloTienda>}/>
       <Route path="/:articulo" element={<ArticuloBlog/>}/>
-      <Route path="/contacto" element={<Contacto/>}/>
+      <Route path="/contacto" element={<SoloTienda><Contacto/></SoloTienda>}/>
+      <Route path="/categorias" element={<SoloTienda><Categorias/></SoloTienda>}/>
+      <Route path="/ofertas" element={<SoloTienda><Ofertas/></SoloTienda>}/>
       <Route path="/admin" element={<AdminLayout/>}>
         <Route index element={<Admin/>}/>
         <Route path="productos" element={<AdminProductos/>}/>
@@ -49,6 +61,7 @@ function App() {
         <Route path="producto-detalle" element={<AdminProductoDetalle/>}/>
         <Route path="boletas" element={<Boletas admin/>}/>
         <Route path="boleta-detalle" element={<BoletaDetalle admin/>}/>
+        <Route path="categorias" element={<AdminCategorias/>}/>
         <Route path="usuarios" element={<AdminUsuarios/>}/>
         <Route path="usuario-nuevo" element={<AdminUsuarioFormulario/>}/>
         <Route path="usuario-editar" element={<AdminUsuarioFormulario editar/>}/>

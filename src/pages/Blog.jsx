@@ -6,8 +6,8 @@ const articulos = [
 function Blog() { return <main><section className="blog">
   <div className="ruta-productos"><Link to="/">Inicio</Link><span>/</span><span>Fuera de la partida</span></div>
   <div className="encabezado-blog"><p className="hero-etiqueta">COMUNIDAD LEVEL-UP</p><h1>Fuera de la partida</h1><p>Guías, ideas y comunidad para seguir disfrutando del juego.</p></div>
-  <div className="blog-grid">{articulos.map(a=><article className="blog-card" key={a.id}><Link to={`/${a.id}`} className="blog-imagen"><img src={a.imagen} alt={a.titulo}/></Link>
+  <div className="row g-4">{articulos.map(a=><div className="col-12 col-md-6" key={a.id}><article className="blog-card h-100"><Link to={`/${a.id}`} className="blog-imagen"><img src={a.imagen} alt={a.titulo}/></Link>
     <div className="blog-contenido"><p className="blog-categoria">{a.categoria}</p><h2>{a.titulo}</h2><p className="blog-descripcion">{a.texto}</p><Link to={`/${a.id}`} className="boton-articulo">Leer artículo →</Link></div>
-  </article>)}</div>
+  </article></div>)}</div>
   </section></main> }
 export default Blog

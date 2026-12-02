@@ -1,7 +1,7 @@
 /* global describe, it, expect, spyOn */
 import { pedir, ErrorApi } from '../src/api/cliente.js'
 import { listarProductos, crearProducto, editarProducto, desactivarProducto } from '../src/api/productosApi.js'
-import { listarCategorias } from '../src/api/categoriasApi.js'
+import { listarCategorias, crearCategoria, editarCategoria, eliminarCategoria } from '../src/api/categoriasApi.js'
 
 const respuesta = (cuerpo, estado = 200) =>
   new Response(cuerpo === null ? null : JSON.stringify(cuerpo), { status: estado })
@@ -73,5 +73,19 @@ describe('LEVEL-UP GAMER - Capa de acceso a la API', () => {
     const espia = spyOn(window, 'fetch').and.resolveTo(respuesta([]))
     await listarCategorias()
     expect(espia.calls.mostRecent().args[0]).toBe('http://localhost:8080/api/v1/categorias')
+  })
+
+  it('78. Crea, renombra y elimina categorías con POST, PUT y DELETE', async () => {
+    const espia = spyOn(window, 'fetch').and.callFake(() => Promise.resolve(respuesta({ id: 7, nombre: 'Retro' })))
+    await crearCategoria('Retro')
+    expect(espia.calls.mostRecent().args[0]).toBe('http://localhost:8080/api/v1/categorias')
+    expect(espia.calls.mostRecent().args[1].method).toBe('POST')
+    expect(JSON.parse(espia.calls.mostRecent().args[1].body)).toEqual({ nombre: 'Retro' })
+    await editarCategoria(7, 'Retro Gaming')
+    expect(espia.calls.mostRecent().args[0]).toBe('http://localhost:8080/api/v1/categorias/7')
+    expect(espia.calls.mostRecent().args[1].method).toBe('PUT')
+    espia.and.callFake(() => Promise.resolve(respuesta(null, 204)))
+    expect(await eliminarCategoria(7)).toBeNull()
+    expect(espia.calls.mostRecent().args[1].method).toBe('DELETE')
   })
 })

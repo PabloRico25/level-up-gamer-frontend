@@ -8,6 +8,7 @@ import {
 } from '../context/tiendaContext.js'
 
 import { listarUsuarios } from '../services/usuariosApi.js'
+import { enStockCritico } from '../utils/tienda.js'
 
 function Admin() {
 
@@ -58,11 +59,7 @@ function Admin() {
   }, [sesion?.tipo])
 
   // Productos con stock crítico
-  const criticos = productos.filter(
-    p =>
-      p.stockCritico != null &&
-      p.stock <= p.stockCritico
-  )
+  const criticos = productos.filter(enStockCritico)
 
   return (
     <>
@@ -114,7 +111,10 @@ function Admin() {
         </Link>
 
         {/* Productos con stock crítico */}
-        <article className="admin-tarjeta">
+        <Link
+          className="admin-tarjeta"
+          to="/admin/productos?filtro=critico"
+        >
 
           <p className="admin-tarjeta-numero">
             {criticos.length}
@@ -124,7 +124,7 @@ function Admin() {
             Productos en stock crítico
           </p>
 
-        </article>
+        </Link>
 
       </div>
 
@@ -138,7 +138,8 @@ function Admin() {
 
         <p className="admin-alerta-critico">
           Revisa el stock de:{' '}
-          {criticos.map(p => p.nombre).join(', ')}.
+          {criticos.map(p => p.nombre).join(', ')}.{' '}
+          <Link to="/admin/productos?filtro=critico">Ver listado</Link>
         </p>
 
       )}

@@ -1,0 +1,217 @@
+/* Tema de Bootstrap con los colores de LEVEL-UP GAMER
+   (#0d0f10 fondo, #111416 superficies, #39ff14 acento).
+   Se carga después de style.css para que los componentes de Bootstrap
+   usen la paleta del sitio. */
+
+:root,
+[data-bs-theme="dark"] {
+  --bs-body-bg: #0d0f10;
+  --bs-body-color: #ffffff;
+  --bs-secondary-bg: #111416;
+  --bs-tertiary-bg: #111416;
+  --bs-border-color: #343a40;
+  --bs-primary: #39ff14;
+  --bs-primary-rgb: 57, 255, 20;
+  --bs-link-color: #97fd85;
+  --bs-link-color-rgb: 151, 253, 133;
+  --bs-link-hover-color: #39ff14;
+  --bs-link-hover-color-rgb: 57, 255, 20;
+  --bs-focus-ring-color: rgba(57, 255, 20, 0.3);
+  --bs-form-valid-color: #39ff14;
+  --bs-form-invalid-color: #ff8686;
+}
+
+/* ---------- Navbar ---------- */
+
+.navbar {
+  --bs-navbar-color: #d6d6d6;
+  --bs-navbar-hover-color: #97fd85;
+  --bs-navbar-active-color: #97fd85;
+  --bs-navbar-brand-color: #ffffff;
+  --bs-navbar-brand-hover-color: #ffffff;
+  --bs-navbar-toggler-border-color: #343a40;
+  --bs-navbar-toggler-focus-width: 0.2rem;
+  --bs-navbar-toggler-icon-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='rgba%28255, 255, 255, 0.85%29' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+}
+
+.navbar .contenedor-navbar {
+  padding: 0;
+  gap: 20px;
+}
+
+.navbar .navbar-brand {
+  margin-right: 0;
+  padding: 0;
+}
+
+.navbar .nav-link {
+  font-weight: 500;
+  transition: color 0.2s ease;
+}
+
+.navbar-toggler:focus {
+  box-shadow: 0 0 0 0.2rem rgba(57, 255, 20, 0.35);
+}
+
+.navbar .menu-usuario {
+  gap: 20px;
+}
+
+/* Escritorio: logo | menú centrado | usuario y carrito */
+@media (min-width: 992px) {
+  .navbar-expand-lg .navbar-collapse {
+    gap: 30px;
+  }
+
+  .navbar-expand-lg .navbar-nav {
+    gap: 25px;
+  }
+
+  .navbar-expand-lg .navbar-nav .nav-link {
+    padding-left: 0;
+    padding-right: 0;
+  }
+}
+
+/* Celular y tablet: menú desplegable con el botón hamburguesa */
+@media (max-width: 991.98px) {
+  .navbar {
+    padding: 16px 20px;
+  }
+
+  .navbar .navbar-collapse {
+    margin-top: 12px;
+    padding-top: 8px;
+    border-top: 1px solid #2c3136;
+  }
+
+  .navbar .menu-principal {
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .navbar .menu-principal .nav-link {
+    padding: 10px 0;
+  }
+
+  .navbar .menu-usuario {
+    margin-top: 10px;
+    padding: 14px 0 6px;
+    border-top: 1px solid #2c3136;
+  }
+}
+
+/* ---------- Botones ---------- */
+
+/* Botón principal verde neón */
+.btn-levelup {
+  --bs-btn-color: #000000;
+  --bs-btn-bg: #39ff14;
+  --bs-btn-border-color: #39ff14;
+  --bs-btn-hover-color: #000000;
+  --bs-btn-hover-bg: #7aff64;
+  --bs-btn-hover-border-color: #7aff64;
+  --bs-btn-active-color: #000000;
+  --bs-btn-active-bg: #2fd010;
+  --bs-btn-active-border-color: #2fd010;
+  --bs-btn-disabled-color: #000000;
+  --bs-btn-disabled-bg: #515a58;
+  --bs-btn-disabled-border-color: #515a58;
+  --bs-btn-focus-shadow-rgb: 57, 255, 20;
+  --bs-btn-font-weight: 700;
+}
+
+/* Botón secundario con borde verde */
+.btn-outline-levelup {
+  --bs-btn-color: #39ff14;
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: #39ff14;
+  --bs-btn-hover-color: #000000;
+  --bs-btn-hover-bg: #39ff14;
+  --bs-btn-hover-border-color: #39ff14;
+  --bs-btn-active-color: #000000;
+  --bs-btn-active-bg: #2fd010;
+  --bs-btn-active-border-color: #2fd010;
+  --bs-btn-disabled-color: #8d9499;
+  --bs-btn-disabled-bg: transparent;
+  --bs-btn-disabled-border-color: #454c52;
+  --bs-btn-focus-shadow-rgb: 57, 255, 20;
+  --bs-btn-font-weight: 700;
+}
+
+/* Botón para acciones que borran datos */
+.btn-peligro {
+  --bs-btn-color: #ff8686;
+  --bs-btn-bg: transparent;
+  --bs-btn-border-color: #ff8686;
+  --bs-btn-hover-color: #000000;
+  --bs-btn-hover-bg: #ff8686;
+  --bs-btn-hover-border-color: #ff8686;
+  --bs-btn-active-color: #000000;
+  --bs-btn-active-bg: #ff6b6b;
+  --bs-btn-active-border-color: #ff6b6b;
+  --bs-btn-focus-shadow-rgb: 255, 134, 134;
+}
+
+/* ---------- Formularios ---------- */
+
+.form-control,
+.form-select {
+  background-color: #0d0f10;
+  color: #ffffff;
+  border-color: #454c52;
+}
+
+.form-control::placeholder {
+  color: #777d82;
+}
+
+.form-control:focus,
+.form-select:focus {
+  background-color: #0d0f10;
+  color: #ffffff;
+  border-color: #39ff14;
+  box-shadow: 0 0 0 0.2rem rgba(57, 255, 20, 0.2);
+}
+
+.form-select:disabled,
+.form-control:disabled {
+  background-color: #1a1e21;
+  color: #8d9499;
+}
+
+.form-label {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+/* ---------- Tablas ---------- */
+
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-color: inherit;
+  --bs-table-border-color: #343a40;
+  --bs-table-hover-bg: rgba(57, 255, 20, 0.05);
+  --bs-table-hover-color: inherit;
+  margin-bottom: 0;
+}
+
+.table-responsive {
+  border-radius: 8px;
+}
+
+/* ---------- Grillas de productos ---------- */
+
+.producto-card {
+  display: flex;
+  flex-direction: column;
+}
+
+/* Todas las tarjetas de una fila con el mismo alto */
+.row > * > .producto-card:only-child {
+  height: 100%;
+}
+
+.producto-card .producto-precio {
+  margin-top: auto;
+}

@@ -30,10 +30,10 @@ function DetalleProducto() {
           <p className="detalle-precio">{formatoPrecio(producto.precio)}</p>
           <p className="detalle-stock">{producto.stock > 0 ? `${producto.stock} unidades disponibles` : 'Sin stock'}</p>
           {sesion?.tipo !== 'Vendedor' && <div className="detalle-compra">
-            <div className="cantidad-producto"><label htmlFor="cantidad">Cantidad</label>
-              <input id="cantidad" type="number" min="1" max={producto.stock} value={cantidad} onChange={e => setCantidad(e.target.value)} disabled={!producto.stock}/>
+            <div className="cantidad-producto"><label className="form-label" htmlFor="cantidad">Cantidad</label>
+              <input className="form-control" id="cantidad" type="number" min="1" max={producto.stock} value={cantidad} onChange={e => setCantidad(e.target.value)} disabled={!producto.stock}/>
             </div>
-            <button className="boton-agregar" type="button" disabled={!producto.stock} onClick={agregar}>Añadir al carrito</button>
+            <button className="btn btn-levelup boton-agregar" type="button" disabled={!producto.stock} onClick={agregar}>Añadir al carrito</button>
           </div>
           }
           {mensaje && <p className="mensaje-duoc" role="status">{mensaje} <Link to="/carrito">Ver carrito</Link></p>}

@@ -51,6 +51,11 @@ export function validarRun(run) {
   return limpio.at(-1) === verificador
 }
 
+// Fecha de boleta sin fracciones de segundo: 2026-12-01 22:30:15
+export function formatoFecha(valor) {
+  return valor ? String(valor).replace('T', ' ').replace(/\.\d+$/, '') : ''
+}
+
 export function datosGuardados(clave, fallback) {
   try {
     const valor = JSON.parse(localStorage.getItem(clave))
@@ -58,4 +63,9 @@ export function datosGuardados(clave, fallback) {
   } catch {
     return fallback
   }
+}
+
+// Stock crítico (Anexo): alerta cuando el stock es igual o inferior al stock crítico
+export function enStockCritico(producto) {
+  return producto.stockCritico !== null && producto.stockCritico !== undefined && producto.stock <= producto.stockCritico
 }

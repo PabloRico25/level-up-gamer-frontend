@@ -56,7 +56,7 @@ function Formulario({ editar, original }) {
     if (!nombre || nombre.length > 100) erroresNuevos.nombre = 'Nombre obligatorio (máximo 100 caracteres).'
     if (!datos.categoriaId) erroresNuevos.categoriaId = 'Selecciona una categoría.'
     if (!datos.fabricante.trim()) erroresNuevos.fabricante = 'Ingresa el fabricante.'
-    if (datos.precio === '' || !Number.isInteger(precio) || precio <= 0) erroresNuevos.precio = 'Precio debe ser un entero mayor a 0.'
+    if (datos.precio === '' || !Number.isInteger(precio) || precio < 0) erroresNuevos.precio = 'Precio debe ser un entero de 0 o más.'
     if (datos.stock === '' || !Number.isInteger(stock) || stock < 0) erroresNuevos.stock = 'Stock debe ser un entero positivo o cero.'
     if (stockCritico !== null && (!Number.isInteger(stockCritico) || stockCritico < 0)) erroresNuevos.stockCritico = 'Stock crítico no válido.'
     if (datos.descripcion.length > 500) erroresNuevos.descripcion = 'Máximo 500 caracteres.'
@@ -83,27 +83,35 @@ function Formulario({ editar, original }) {
     }
   }
 
+  // [id, etiqueta, tipo, máximo de caracteres, datalist]
   const campos = [
-    ['id', 'Código', 'text'], ['nombre', 'Nombre', 'text'], ['fabricante', 'Fabricante', 'text'],
-    ['precio', 'Precio', 'number'], ['stock', 'Stock', 'number'], ['stockCritico', 'Stock crítico (opcional)', 'number'], ['imagen', 'Imagen (ruta o URL)', 'text']
+    ['id', 'Código', 'text', 20], ['nombre', 'Nombre', 'text', 100], ['fabricante', 'Fabricante', 'text', 100, 'lista-fabricantes'],
+    ['precio', 'Precio', 'number'], ['stock', 'Stock', 'number'], ['stockCritico', 'Stock crítico (opcional)', 'number'], ['imagen', 'Imagen (ruta o URL)', 'text', 255, 'lista-imagenes']
   ]
+  // Sugerencias a partir de los productos existentes
+  const fabricantes = [...new Set(productos.map(p => p.fabricante).filter(Boolean))].sort()
+  const imagenes = [...new Set(productos.map(p => p.imagen).filter(Boolean))].sort()
+  const control = ([id, , tipo, max, lista]) => <input className="form-control" id={id} name={id} type={tipo} maxLength={max} list={lista} autoComplete="off"
+    min={tipo === 'number' ? 0 : undefined} step={tipo === 'number' ? 1 : undefined} value={datos[id]} onChange={cambiar} readOnly={editar && id === 'id'} aria-invalid={errores[id] ? true : undefined} />
   return <>
     <div className="admin-encabezado"><p className="admin-etiqueta">GESTIÓN DE PRODUCTOS</p><h1>{editar ? 'Editar producto' : 'Agregar producto'}</h1></div>
     <form className="admin-form" onSubmit={guardar} noValidate>
       {errorServidor && <p className="admin-error" role="alert">{errorServidor}</p>}
       <div className="admin-form-grid">
-        {campos.slice(0, 2).map(([id,label,tipo]) => <div className="admin-campo" key={id}>
-          <label htmlFor={id}>{label}</label><input id={id} name={id} type={tipo} value={datos[id]} onChange={cambiar} readOnly={editar && id==='id'}/><p className="admin-error">{errores[id]}</p>
+        {campos.slice(0, 2).map(campo => <div className="admin-campo" key={campo[0]}>
+          <label className="form-label" htmlFor={campo[0]}>{campo[1]}</label>{control(campo)}<p className="admin-error">{errores[campo[0]]}</p>
         </div>)}
-        <div className="admin-campo"><label htmlFor="categoriaId">Categoría</label>
-          <select id="categoriaId" name="categoriaId" value={datos.categoriaId} onChange={cambiar}><option value="">Selecciona</option>{categorias.map(c=><option key={c.id} value={c.id}>{c.nombre}</option>)}</select><p className="admin-error">{errores.categoriaId}</p>
+        <div className="admin-campo"><label className="form-label" htmlFor="categoriaId">Categoría</label>
+          <select className="form-select" id="categoriaId" name="categoriaId" value={datos.categoriaId} onChange={cambiar}><option value="">Selecciona</option>{categorias.map(c=><option key={c.id} value={c.id}>{c.nombre}</option>)}</select><p className="admin-error">{errores.categoriaId}</p>
         </div>
-        {campos.slice(2).map(([id,label,tipo]) => <div className="admin-campo" key={id}>
-          <label htmlFor={id}>{label}</label><input id={id} name={id} type={tipo} min={tipo==='number'?0:undefined} step="1" value={datos[id]} onChange={cambiar}/><p className="admin-error">{errores[id]}</p>
+        {campos.slice(2).map(campo => <div className="admin-campo" key={campo[0]}>
+          <label className="form-label" htmlFor={campo[0]}>{campo[1]}</label>{control(campo)}<p className="admin-error">{errores[campo[0]]}</p>
         </div>)}
-        <div className="admin-campo admin-campo-completo"><label htmlFor="descripcion">Descripción</label><textarea id="descripcion" name="descripcion" value={datos.descripcion} onChange={cambiar} maxLength={500}/><p className="admin-error">{errores.descripcion}</p></div>
+        <datalist id="lista-fabricantes">{fabricantes.map(f => <option key={f} value={f} />)}</datalist>
+        <datalist id="lista-imagenes">{imagenes.map(i => <option key={i} value={i} />)}</datalist>
+        <div className="admin-campo admin-campo-completo"><label className="form-label" htmlFor="descripcion">Descripción</label><textarea className="form-control" id="descripcion" name="descripcion" value={datos.descripcion} onChange={cambiar} maxLength={500}/><p className="admin-error">{errores.descripcion}</p></div>
       </div>
-      <div className="admin-form-acciones"><button className="admin-boton" type="submit" disabled={enviando}>{enviando ? 'Guardando...' : editar ? 'Guardar cambios' : 'Guardar producto'}</button><Link to="/admin/productos" className="admin-cancelar">Cancelar</Link></div>
+      <div className="admin-form-acciones"><button className="btn btn-levelup admin-boton" type="submit" disabled={enviando}>{enviando ? 'Guardando...' : editar ? 'Guardar cambios' : 'Guardar producto'}</button><Link to="/admin/productos" className="btn admin-cancelar">Cancelar</Link></div>
     </form>
   </>
 }
