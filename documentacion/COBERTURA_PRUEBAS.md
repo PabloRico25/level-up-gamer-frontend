@@ -1,6 +1,6 @@
 # Documento de cobertura de pruebas – LEVEL-UP GAMER (frontend)
 
-Fecha de ejecución: 1 de diciembre de 2026 · Rama: `feature/saldo-checkout`
+Fecha de ejecución: 1 de diciembre de 2026 · Rama: `main`
 
 ## 1. Herramientas
 
@@ -84,7 +84,7 @@ Medida con Istanbul sobre los archivos de `src/` que cargan las pruebas.
 | src/utils/regiones.js | 100% | 100% | 100% | 100% |
 | src/utils/useSaldo.js | 88.88% | 83.33% | 100% | 90.9% |
 | src/utils/validaciones.js | 84.41% | 83.52% | 100% | 98.03% |
-| C:\Proyectos\level-up-gamer-final-frontend\src\utils\tienda.js | 80.48% | 58.97% | 80% | 85.29% |
+| src/utils/tienda.js | 80.48% | 58.97% | 80% | 85.29% |
 | **Total** | **80.55%** (638/792) | **75.35%** (474/629) | **80.11%** (145/181) | **86.5%** (545/630) |
 
 Notas:
