@@ -20,7 +20,7 @@ function AdminProductoDetalle() {
         )}
         <p className="admin-detalle-descripcion">{p.descripcion}</p>
         {p.stockCritico != null && p.stock <= p.stockCritico && <p className="admin-alerta-critico">Stock crítico: revisa la cantidad disponible.</p>}
-        <div className="admin-form-acciones">{sesion?.tipo === 'Administrador' && <Link className="admin-boton" to={`/admin/producto-editar?id=${encodeURIComponent(p.id)}`}>Editar</Link>}<Link className="admin-cancelar" to="/admin/productos">Volver</Link></div>
+        <div className="admin-form-acciones">{sesion?.tipo === 'Administrador' && <Link className="btn btn-levelup admin-boton" to={`/admin/producto-editar?id=${encodeURIComponent(p.id)}`}>Editar</Link>}<Link className="btn admin-cancelar" to="/admin/productos">Volver</Link></div>
       </div>
     </div>
   </>

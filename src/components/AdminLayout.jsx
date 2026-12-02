@@ -88,6 +88,18 @@ function AdminLayout() {
             Productos
           </NavLink>
 
+          {/* Solo administrador */}
+          {esAdministrador && (
+            <NavLink
+              to="/admin/categorias"
+              className={({ isActive }) =>
+                isActive ? 'activo' : ''
+              }
+            >
+              Categorías
+            </NavLink>
+          )}
+
           <NavLink to="/admin/boletas">Órdenes</NavLink>
           {/* Solo administrador */}
           {esAdministrador && (
