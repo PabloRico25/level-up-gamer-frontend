@@ -336,7 +336,7 @@ function Registro() {
         >
 
           <p className="mensaje-formulario">
-            Todos los campos son obligatorios.
+            Todos los campos son obligatorios, salvo la fecha de nacimiento.
           </p>
 
           <div className="registro-grid">
