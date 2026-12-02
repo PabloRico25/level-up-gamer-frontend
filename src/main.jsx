@@ -8,6 +8,7 @@ import 'bootstrap/dist/css/bootstrap.min.css'
 import './styles/style.css'
 import './styles/admin.css'
 import './styles/ajustes.css'
+import './styles/bootstrap-tema.css'
 import App from './App.jsx'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
